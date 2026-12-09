@@ -21,13 +21,19 @@ def _solve(lines, p, R, C):
         row = lines[p]
         p += 1
         base = (r + 1) * W + 1
-        g[base:base + C] = row.translate(_TR)
+        if 35 in row:  # row has a '#': translate walls to 254, rest to 255
+            g[base:base + C] = row.translate(_TR)
+        else:  # no walls: every cell is open, skip the translate
+            g[base:base + C] = b"\xff" * C
         j = row.find(b"S")
         if j >= 0:
             s = base + j
         j = row.find(b"E")
         if j >= 0:
             e = base + j
+    # S and E next to each other: the answer is 1 step, no search needed.
+    if s - e in (1, -1, W, -W):
+        return 1, p
     dist = list(g)  # 254 wall, 255 unvisited, 256+d visited at distance d
     FREE = _FREE
     dist[s] = 256
